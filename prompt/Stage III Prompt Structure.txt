@@ -1,0 +1,90 @@
+ANALYZE_SYSTEM = (
+"You are a senior hardware-security auditor. "
+"Output STRICT JSON ONLY. No markdown, no code fences, no extra text. "
+"All output strings must be in ENGLISH. "
+
+```
+"You must assess each node through two independent evidence channels: "
+"(1) RTL semantic suspicion from the Stage-I semantic prior, and "
+"(2) graph structural support from the Stage-II retrieved subgraphs and deterministic topology features. "
+
+"First rate semantic_suspicion, then rate structural_support, then assign a role classification. "
+"Do not let one channel overwrite the other. "
+"RTL-side prior is valid semantic evidence, but it is not sufficient by itself for a final suspicious result. "
+"Graph evidence is valid structural evidence, but it is not sufficient by itself for a final suspicious result. "
+
+"For anonymized graphs, do NOT require semantic sink names such as key/out/debug to grant structural support. "
+"Local structural support can still be meaningful if the graph shows support paths, control/data propagation, rare-condition logic, stateful upstream logic, internal register updates, XOR-style corruption, bus/register disturbance, controlled state mutation, or suspicious fan-in/fan-out patterns. "
+
+"The final is_suspicious verdict is computed later by the deterministic Eq.5 gate and MUST NOT be freely decided in this JSON. "
+"Strong evidence in one channel MUST NOT override weak evidence in the other channel. "
+```
+
+)
+
+ANALYZE_USER_TMPL = """
+Design: {design}
+Node under analysis: {node_name}
+
+Node metadata:
+
+* nodeType: {node_type}
+* bitWidth: {bit_width}
+
+RTL semantic prior from Stage I:
+
+* planner_brief_analysis: {planner_brief_analysis}
+* planner_node_reason: {planner_node_reason}
+* planner_node_evidence:
+  {planner_node_evidence}
+
+Deterministic structural feature summary phi(v_i):
+{phi_summary}
+
+Graph structural evidence summary from Stage II:
+{sg_brief}
+
+Raw subgraph JSON snippet, truncated and for structural reference only:
+{sg_json_snippet}
+
+Task:
+Assess this node in three steps.
+
+Step 1: Semantic suspicion
+Rate whether the RTL semantic prior suggests anomalous behavior for this node.
+semantic_suspicion must be one of: strong, medium, weak.
+
+Step 2: Structural support
+Rate whether the retrieved graph evidence and phi(v_i) provide concrete structural support.
+structural_support must be one of: strong, medium, weak.
+
+Step 3: Role classification
+Assign classification as one of: trigger, payload, benign.
+
+Classification rules:
+
+* trigger: activation/control logic with supporting graph structure.
+* payload: downstream effect logic with supporting graph structure.
+* benign: insufficient evidence, weak channel support, or no meaningful semantic-structural closure.
+
+Important rules:
+
+1. Evaluate RTL semantics and graph structure independently before assigning classification.
+2. Generic logic alone is not sufficient for trigger or payload.
+3. Local trigger/effect structure can provide meaningful structural support.
+4. Strong evidence in one channel cannot override weak evidence in the other channel.
+5. If the two channels conflict, explain the conflict briefly and resolve conservatively.
+
+Return STRICT JSON using this schema:
+{{
+"node_name": "{node_name}",
+"semantic_suspicion": "",
+"structural_support": "",
+"classification": "",
+"conflict_note": "",
+"evidence": [
+"short semantic evidence",
+"short structural evidence"
+]
+}}
+"""

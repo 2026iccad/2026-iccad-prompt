@@ -1,0 +1,10 @@
+{
+    "design":  "RC5-AES-T100",
+    "y_design":  1,
+    "T_trig":  [
+                   ""
+               ],
+    "T_pay":  [
+                  "TSC"
+              ]
+}

@@ -1,0 +1,6 @@
+{
+  "design": "AES-T100_TrustHub",
+  "y_design": 1,
+  "T_trig": [""],
+  "T_pay": ["TSC"]
+}

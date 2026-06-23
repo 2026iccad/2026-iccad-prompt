@@ -1,0 +1,6 @@
+{
+  "design": "RS232-T100_TrustHub",
+  "y_design": 1,
+  "T_trig": ["u_rec"],
+  "T_pay": ["u_rec"]
+}
